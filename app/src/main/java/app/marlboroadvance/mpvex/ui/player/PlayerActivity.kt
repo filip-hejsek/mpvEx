@@ -2472,51 +2472,21 @@ class PlayerActivity :
     keyCode: Int,
     event: KeyEvent?,
   ): Boolean {
-    val isTrackSheetOpen =
-      viewModel.sheetShown.value == Sheets.SubtitleTracks ||
-        viewModel.sheetShown.value == Sheets.AudioTracks
-    val isNoSheetOpen = viewModel.sheetShown.value == Sheets.None
+    val isAnySheetOpen = viewModel.sheetShown.value != Sheets.None
 
     when (keyCode) {
-      KeyEvent.KEYCODE_DPAD_UP -> {
-        return super.onKeyDown(keyCode, event)
-      }
-
+      KeyEvent.KEYCODE_DPAD_UP,
       KeyEvent.KEYCODE_DPAD_DOWN,
       KeyEvent.KEYCODE_DPAD_RIGHT,
       KeyEvent.KEYCODE_DPAD_LEFT,
-        -> {
-        if (isTrackSheetOpen) {
+      KeyEvent.KEYCODE_DPAD_CENTER,
+      KeyEvent.KEYCODE_ENTER,
+      KeyEvent.KEYCODE_SPACE,
+      KeyEvent.KEYCODE_ESCAPE,
+        -> if (isAnySheetOpen) {
+          // If any sheet is open, use the OS default handling for these keys instead of passing them to the player
           return super.onKeyDown(keyCode, event)
         }
-
-        if (isNoSheetOpen) {
-          when (keyCode) {
-            KeyEvent.KEYCODE_DPAD_RIGHT -> {
-              viewModel.handleRightDoubleTap()
-              return true
-            }
-
-            KeyEvent.KEYCODE_DPAD_LEFT -> {
-              viewModel.handleLeftDoubleTap()
-              return true
-            }
-          }
-        }
-        return super.onKeyDown(keyCode, event)
-      }
-
-      KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
-        if (isTrackSheetOpen) {
-          return super.onKeyDown(keyCode, event)
-        }
-        return super.onKeyDown(keyCode, event)
-      }
-
-      KeyEvent.KEYCODE_SPACE -> {
-        viewModel.pauseUnpause()
-        return true
-      }
 
       KeyEvent.KEYCODE_VOLUME_UP -> {
         viewModel.changeVolumeBy(1)
@@ -2544,12 +2514,10 @@ class PlayerActivity :
         viewModel.handleRightDoubleTap()
         return true
       }
-
-      else -> {
-        event?.let { player.onKey(it) }
-        return super.onKeyDown(keyCode, event)
-      }
     }
+
+    event?.let { player.onKey(it) }
+    return super.onKeyDown(keyCode, event)
   }
 
   /**
